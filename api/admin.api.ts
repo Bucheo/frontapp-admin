@@ -15,4 +15,3 @@ export const listDoctorsApi=(status:ReviewStatus,page:number,signal?:AbortSignal
 export const doctorDetailApi=(id:number,signal?:AbortSignal)=>request<DoctorReviewDTO>("/doctors/"+id,"GET",undefined,signal);
 export const doctorLicenseApi=(id:number,signal?:AbortSignal)=>request<{url:string;expires_in:number}>("/doctors/"+id+"/license-url","GET",undefined,signal);
 export const reviewDoctorApi=(doctor:DoctorReviewDTO,decision:"APPROVED"|"REJECTED",reason:string)=>request<DoctorReviewDTO>("/doctors/"+doctor.id+"/review","POST",{decision,reason,submission_version:doctor.submission_version});
-
