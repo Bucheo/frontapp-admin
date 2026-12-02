@@ -17,6 +17,7 @@ import type {
     DoctorReviewListDTO,
     ReviewStatus,
 } from "@/types/admin.type";
+import LicenseAnalysisPanel from "./LicenseAnalysisPanel";
 
 const labels: Record<ReviewStatus, string> = {
     PENDING: "검토 대기",
@@ -478,6 +479,9 @@ export default function VerificationReview() {
                                     )}
                                 </div>
                             </div>
+                            <LicenseAnalysisPanel
+                                analysis={detail.license_analysis}
+                            />
                             {detail.verification_status === "PENDING" ? (
                                 <div className="mt-7 border-t border-[#E8EEF2] pt-6">
                                     <label className="flex items-center gap-3 text-sm">
