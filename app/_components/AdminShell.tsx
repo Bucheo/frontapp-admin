@@ -5,6 +5,7 @@ import {
     useCallback,
     useEffect,
     useState,
+    useSyncExternalStore,
     type DependencyList,
     type FormEvent,
     type ReactNode,
@@ -163,7 +164,30 @@ export function errorText(cause: unknown) {
     return cause instanceof Error ? cause.message : "요청을 처리하지 못했습니다.";
 }
 
-/** 화면 데이터 조회: deps 가 바뀌거나 reload() 를 부르면 다시 불러옵니다. */
+type AdminAuth = "checking" | "guest" | "ready";
+let adminAuth: AdminAuth = "checking";
+const authListeners = new Set<() => void>();
+function setAdminAuth(next: AdminAuth) {
+    if (adminAuth === next) return;
+    adminAuth = next;
+    authListeners.forEach((listener) => listener());
+}
+function subscribeAdminAuth(listener: () => void) {
+    authListeners.add(listener);
+    return () => {
+        authListeners.delete(listener);
+    };
+}
+/** 관리자 로그인 상태. AdminShell 이 세션 확인 · 로그인 · 로그아웃 때 갱신합니다. */
+export function useAdminAuth() {
+    return useSyncExternalStore(
+        subscribeAdminAuth,
+        () => adminAuth,
+        () => "checking" as const,
+    );
+}
+
+/** 화면 데이터 조회: 로그인된 뒤에만 불러오며, deps 가 바뀌거나 reload() 를 부르면 다시 불러옵니다. */
 export function useAdminQuery<T>(
     fetcher: (signal: AbortSignal) => Promise<T>,
     deps: DependencyList,
@@ -172,9 +196,11 @@ export function useAdminQuery<T>(
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
     const [tick, setTick] = useState(0);
+    const auth = useAdminAuth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const load = useCallback(fetcher, deps);
     useEffect(() => {
+        if (auth !== "ready") return;
         const controller = new AbortController();
         Promise.resolve().then(() => {
             if (!controller.signal.aborted) setLoading(true);
@@ -193,7 +219,7 @@ export function useAdminQuery<T>(
                 if (!controller.signal.aborted) setLoading(false);
             });
         return () => controller.abort();
-    }, [load, tick]);
+    }, [load, tick, auth]);
     const reload = useCallback(() => setTick((v) => v + 1), []);
     return { data, error, loading, reload, setError };
 }
@@ -276,9 +302,8 @@ export default function AdminShell({
     children: ReactNode;
 }) {
     const [fetchedBadges, setFetchedBadges] = useState<AdminBadgeCountDTO | null>(null);
-    const [auth, setAuth] = useState<"checking" | "guest" | "ready">(
-        "checking",
-    );
+    const auth = useAdminAuth();
+    const setAuth = setAdminAuth;
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");

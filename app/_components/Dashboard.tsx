@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { dashboardSummaryApi } from "@/api/admin.api";
-import AdminShell, { cardClass, tdClass, thClass } from "./AdminShell";
+import AdminShell, {
+    cardClass,
+    tdClass,
+    thClass,
+    useAdminQuery,
+} from "./AdminShell";
 import type {
     DashboardSummaryDTO,
     DoctorReviewDTO,
@@ -55,26 +59,15 @@ function applicantState(doctor: {
 }
 
 export default function Dashboard() {
-    const [summary, setSummary] = useState<DashboardSummaryDTO | null>(null);
-    const [error, setError] = useState("");
-    const [refresh, setRefresh] = useState(0);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        dashboardSummaryApi(controller.signal)
-            .then((result) => {
-                if (!controller.signal.aborted) setSummary(result);
-            })
-            .catch((cause) => {
-                if (!controller.signal.aborted)
-                    setError(
-                        cause instanceof Error
-                            ? cause.message
-                            : "요청을 처리하지 못했습니다.",
-                    );
-            });
-        return () => controller.abort();
-    }, [refresh]);
+    const {
+        data: summary,
+        error,
+        reload,
+        setError,
+    } = useAdminQuery<DashboardSummaryDTO>(
+        (signal) => dashboardSummaryApi(signal),
+        [],
+    );
 
     return (
         <AdminShell
@@ -96,7 +89,7 @@ export default function Dashboard() {
                     type="button"
                     onClick={() => {
                         setError("");
-                        setRefresh((v) => v + 1);
+                        reload();
                     }}
                     className="ml-auto h-10.5 rounded-xl border border-[#DCE5EC] bg-white px-4.5 text-[13.5px]">
                     새로고침

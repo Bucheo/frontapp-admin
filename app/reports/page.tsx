@@ -268,7 +268,9 @@ export default function ReportsPage() {
                             </div>
                             <label htmlFor="rs" className="mb-2 block text-[13px] font-semibold">
                                 처리 사유 <span className="text-[#A32019]">*</span>{" "}
-                                <span className="font-normal text-[#5C7382]">감사 기록에 처리자와 함께 남습니다</span>
+                                <span className="font-normal text-[#5C7382]">
+                                    감사 기록에 처리자와 함께 남으며, 블라인드 · 수정 요청 시 작성자 알림에 그대로 전달됩니다
+                                </span>
                             </label>
                             <textarea
                                 id="rs"
