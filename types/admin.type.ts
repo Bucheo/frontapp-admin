@@ -46,7 +46,7 @@ export interface HospitalDTO{id:number;name:string;type:string;address:string;fr
 export interface HospitalListDTO extends PageDTO{stats:{total:number;delivery:number;obgyn:number;both:number;unconfirmed:number;nogeo:number;off:number};tabs:Record<HospitalTab,number>;items:HospitalDTO[];}
 export interface ProductDTO{id:number;name:string;category:string;seller:string;price:number;visible:boolean;orders:number;}
 export interface ProductListDTO extends PageDTO{stats:{visible:number;hidden:number;sellers:number;total:number};categories:string[];items:ProductDTO[];}
-export type OrderStatus="UNSHIPPED"|"ONDELIVERY"|"COMPLETE"|"CANCELLED";
+export type OrderStatus="PLACED"|"UNSHIPPED"|"ONDELIVERY"|"COMPLETE"|"CANCELLED";
 export interface OrderDTO{id:number;user_name:string;product_name:string;quantity:number;amount:number;status:OrderStatus;created_at:string;shipped_at:string|null;delivered_at:string|null;cancelled_at:string|null;}
 export interface OrderListDTO extends PageDTO{stats:{unshipped:number;ondelivery:number;complete_month:number;cancelled:number;total:number};items:OrderDTO[];}
 export type ReportReason="MEDICAL_MISINFO"|"ADVERTISING"|"ABUSE"|"PRIVACY"|"ETC";

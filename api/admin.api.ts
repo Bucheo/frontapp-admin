@@ -27,9 +27,14 @@ const qs=(params:Record<string,string|number|undefined>)=>{
 };
 export const listMembersApi=(params:MemberQuery,signal?:AbortSignal)=>request<MemberListDTO>("/members"+qs({...params}),"GET",undefined,signal);
 export const updateMemberStatusApi=(ids:number[],action:"SUSPEND"|"RESTORE")=>request<{updated:number}>("/members/status","POST",{ids,action});
+/** 선택한 회원에게만 알람을 보냅니다. 백엔드 POST /members/notify 필요. */
+export type MemberNotifyTarget={ids:number[]}|{all_matching:true;filter:Pick<MemberQuery,"q"|"joined_from"|"joined_to"|"provider"|"status"|"pregnancy"|"guardian">};
+export const notifyMembersApi=(target:MemberNotifyTarget,title:string,body:string)=>request<{sent:number}>("/members/notify","POST",{...("ids" in target?target:{all_matching:true,...target.filter}),title,body});
 export const recordAccessApi=(params:{status?:string;q?:string;page:number},signal?:AbortSignal)=>request<RecordAccessDTO>("/record-access"+qs(params),"GET",undefined,signal);
 export const revokeRecordAccessApi=(id:number)=>request<{id:number;status:string}>("/record-access/"+id+"/revoke","POST");
 export const listHospitalsApi=(params:{tab:HospitalTab;q?:string;page:number},signal?:AbortSignal)=>request<HospitalListDTO>("/hospitals"+qs(params),"GET",undefined,signal);
+/** 선택한 병원(ids) 또는 현재 탭 · 검색어에 맞는 병원 전체(all_matching)를 한 번에 수정합니다. 백엔드 POST /hospitals/bulk. */
+export const bulkUpdateHospitalsApi=(values:{ids?:number[];all_matching?:boolean;tab?:HospitalTab;q?:string;prenatal_service_status?:PrenatalStatus;is_active?:boolean})=>request<{updated:number}>("/hospitals/bulk","POST",values);
 export const updateHospitalApi=(id:number,values:{prenatal_service_status?:PrenatalStatus;is_active?:boolean})=>request<{id:number;prenatal_service_status:PrenatalStatus;is_active:boolean}>("/hospitals/"+id,"PATCH",values);
 export const listProductsApi=(params:{category?:string;q?:string;page:number},signal?:AbortSignal)=>request<ProductListDTO>("/shop/products"+qs(params),"GET",undefined,signal);
 export const updateProductVisibleApi=(id:number,visible:boolean)=>request<{id:number;visible:boolean}>("/shop/products/"+id,"PATCH",{visible});
