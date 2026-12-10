@@ -1,4 +1,4 @@
-import type {AdminBadgeCountDTO,DashboardSummaryDTO,DoctorReviewDTO,DoctorReviewListDTO,HospitalListDTO,HospitalTab,MemberListDTO,MemberQuery,OrderListDTO,OrderStatus,PrenatalStatus,ProductListDTO,RecordAccessDTO,ReportAction,ReportListDTO,ReviewStatus,AdminRole,AdminAccountDTO} from "@/types/admin.type";
+import type {ImageForgeryDTO,AdminBadgeCountDTO,DashboardSummaryDTO,DoctorReviewDTO,DoctorReviewListDTO,HospitalListDTO,HospitalTab,MemberListDTO,MemberQuery,OrderListDTO,OrderStatus,PrenatalStatus,ProductListDTO,RecordAccessDTO,ReportAction,ReportListDTO,ReviewStatus,AdminRole,AdminAccountDTO} from "@/types/admin.type";
 const BACKEND=(process.env.NEXT_PUBLIC_BACKEND_URL||"http://localhost:10000").replace(/\/$/,"");
 export class AdminApiError extends Error{constructor(public status:number,message:string){super(message);}}
 async function request<T>(path:string,method="GET",data?:unknown,signal?:AbortSignal):Promise<T>{
@@ -14,6 +14,7 @@ export const adminLogoutApi=()=>request("/logout","POST");
 export const listDoctorsApi=(status:ReviewStatus,page:number,signal?:AbortSignal)=>request<DoctorReviewListDTO>("/doctors?status="+status+"&page="+page,"GET",undefined,signal);
 export const doctorDetailApi=(id:number,signal?:AbortSignal)=>request<DoctorReviewDTO>("/doctors/"+id,"GET",undefined,signal);
 export const doctorLicenseApi=(id:number,signal?:AbortSignal)=>request<{url:string;expires_in:number}>("/doctors/"+id+"/license-url","GET",undefined,signal);
+export const doctorForgeryCheckApi=(id:number,signal?:AbortSignal)=>request<ImageForgeryDTO>("/doctors/"+id+"/license-forgery-check","POST",undefined,signal);
 export const reviewDoctorApi=(doctor:DoctorReviewDTO,decision:"APPROVED"|"REJECTED",reason:string)=>request<DoctorReviewDTO>("/doctors/"+doctor.id+"/review","POST",{decision,reason,submission_version:doctor.submission_version});
 
 export const dashboardSummaryApi=(signal?:AbortSignal)=>request<DashboardSummaryDTO>("/dashboard","GET",undefined,signal);

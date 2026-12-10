@@ -55,3 +55,15 @@ export interface ReportedPostDTO{post_id:number;title:string;content:string;cate
 export interface ReportListDTO{items:ReportedPostDTO[];total:number;}
 export type AdminRole="SUPER"|"REVIEWER"|"OPERATOR"|"AUDITOR";
 export interface AdminAccountDTO{username:string;name:string;role:AdminRole;is_active:boolean;created_at:string;}
+
+export type ForgeryLevel = "NO_SIGNAL" | "REVIEW" | "HIGH_RISK";
+export interface ImageForgeryResultDTO {
+  level: ForgeryLevel; level_name: string; score: number; seg_max: number;
+  thresholds: { review: number; high_risk: number; calibrated: boolean };
+  regions: { x: number; y: number; w: number; h: number; score: number; area_ratio: number }[];
+  heatmap_png: string | null;
+  image: { sha256: string; width: number; height: number };
+  model: { version: string; device: string };
+  warnings: string[];
+}
+export interface ImageForgeryDTO { status: "DONE" | "FAILED"; result: ImageForgeryResultDTO | null }
